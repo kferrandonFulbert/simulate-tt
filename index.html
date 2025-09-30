@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="description" content="Simulateur de points FFTT pour tennis de table">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="FFTT">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="/icons/192.png">
+    <title>Simulateur FFTT</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .avatar {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .player-details h2 {
+            font-size: 24px;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+
+        .player-points {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-success {
+            background: #16a34a;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #15803d;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #dc2626;
+            border: 1px solid #fee2e2;
+            padding: 8px 16px;
+            width: auto;
+            font-size: 14px;
+        }
+
+        .btn-secondary:hover {
+            background: #fef2f2;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .result-box {
+            background: #dbeafe;
+            border: 2px solid #93c5fd;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        .result-box p {
+            color: #1e40af;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .history-item {
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .history-date {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .history-details {
+            font-size: 14px;
+            color: #4b5563;
+            margin-bottom: 4px;
+        }
+
+        .history-change {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .history-change.positive {
+            color: #16a34a;
+        }
+
+        .history-change.negative {
+            color: #dc2626;
+        }
+
+        .setup-container {
+            max-width: 400px;
+            margin: 80px auto;
+        }
+
+        .setup-icon {
+            width: 80px;
+            height: 80px;
+            background: #dbeafe;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 40px;
+        }
+
+        .setup-title {
+            font-size: 28px;
+            font-weight: bold;
+            text-align: center;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .setup-subtitle {
+            text-align: center;
+            color: #6b7280;
+            margin-bottom: 32px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .history-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .install-prompt {
+            background: #f0fdf4;
+            border: 2px solid #86efac;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .install-prompt p {
+            color: #166534;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .btn-install {
+            padding: 8px 16px;
+            background: #16a34a;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-install:hover {
+            background: #15803d;
+        }
+    </style>
+</head>
+<body>
+    <!-- Installation Prompt -->
+    <div id="installPrompt" class="install-prompt hidden">
+        <p>📱 Installer l'application sur votre appareil</p>
+        <button id="installBtn" class="btn-install">Installer</button>
+    </div>
+
+    <!-- Setup Screen -->
+    <div id="setupScreen" class="container">
+        <div class="setup-container">
+            <div class="card">
+                <div class="setup-icon">🏓</div>
+                <h1 class="setup-title">Simulateur FFTT</h1>
+                <p class="setup-subtitle">Configuration du joueur</p>
+                
+                <div class="input-group">
+                    <label>Nom du joueur</label>
+                    <input type="text" id="setupName" placeholder="Votre nom">
+                </div>
+                
+                <div class="input-group">
+                    <label>Points actuels</label>
+                    <input type="number" step="0.5" id="setupPoints" placeholder="500">
+                </div>
+                
+                <button class="btn btn-primary" onclick="savePlayer()">Commencer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="container hidden">
+        <!-- Player Card -->
+        <div class="card">
+            <div class="header">
+                <div class="player-info">
+                    <div class="avatar" id="playerAvatar">?</div>
+                    <div class="player-details">
+                        <h2 id="playerName">Joueur</h2>
+                        <div class="player-points"><span id="playerPoints">0</span> pts</div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" onclick="resetPlayer()">Réinitialiser</button>
+            </div>
+        </div>
+
+        <!-- Simulation Card -->
+        <div class="card">
+            <h3 class="section-title">🎯 Simuler un match</h3>
+            
+            <div class="input-group">
+                <label>Points de l'adversaire</label>
+                <input type="number" step="0.5" id="opponentPoints" placeholder="Points adversaire">
+            </div>
+            
+            <div class="btn-grid">
+                <button class="btn btn-success" onclick="simulateMatch(true)">✓ Victoire</button>
+                <button class="btn btn-danger" onclick="simulateMatch(false)">✗ Défaite</button>
+            </div>
+            
+            <div id="resultBox" class="result-box hidden">
+                <p id="resultText"></p>
+            </div>
+        </div>
+
+        <!-- History Card -->
+        <div id="historyCard" class="card hidden">
+            <h3 class="section-title">📊 Historique</h3>
+            <div id="historyContainer" class="history-container"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
